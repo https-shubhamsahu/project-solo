@@ -12,6 +12,8 @@ import Profile from './pages/Profile';
 import Guilds from './pages/Guilds';
 import Settings from './pages/Settings';
 import DonationPage from './pages/DonationPage';
+import Store from './pages/Store';
+import MasterPlan from './pages/MasterPlan';
 
 import Onboarding from './pages/Onboarding';
 import ActiveDungeon from './pages/ActiveDungeon';
@@ -58,6 +60,8 @@ function App() {
                     <Route path="/quests" element={<Quests />} />
                     <Route path="/dungeon" element={<Dungeon />} />
                     <Route path="/guilds" element={<Guilds />} />
+                    <Route path="/store" element={<Store />} />
+                    <Route path="/master-plan" element={<MasterPlan />} />
                     <Route path="/profile" element={<Profile />} />
                     <Route path="/settings" element={<Settings />} />
                   </Routes>

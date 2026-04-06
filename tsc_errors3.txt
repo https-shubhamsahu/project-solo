@@ -1,0 +1,13 @@
+src/components/Layout.tsx(4,1): error TS6133: 'useGame' is declared but its value is never read.
+src/pages/ActiveDungeon.tsx(1,8): error TS6133: 'React' is declared but its value is never read.
+src/pages/ActiveDungeon.tsx(6,5): error TS6133: 'TrendingUp' is declared but its value is never read.
+src/pages/Dashboard.tsx(1,1): error TS6133: 'React' is declared but its value is never read.
+src/pages/Dungeon.tsx(1,1): error TS6133: 'React' is declared but its value is never read.
+src/pages/Guilds.tsx(1,1): error TS6133: 'React' is declared but its value is never read.
+src/pages/MasterPlan.tsx(1,8): error TS6133: 'React' is declared but its value is never read.
+src/pages/Onboarding.tsx(1,8): error TS6133: 'React' is declared but its value is never read.
+src/pages/Onboarding.tsx(11,13): error TS6133: 'user' is declared but its value is never read.
+src/pages/Profile.tsx(1,8): error TS6133: 'React' is declared but its value is never read.
+src/pages/Profile.tsx(4,53): error TS6133: 'Zap' is declared but its value is never read.
+src/pages/Quests.tsx(1,8): error TS6133: 'React' is declared but its value is never read.
+src/pages/Store.tsx(1,8): error TS6133: 'React' is declared but its value is never read.

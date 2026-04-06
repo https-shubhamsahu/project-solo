@@ -56,14 +56,17 @@ router.post('/register', [
         try {
             await sendEmail({
                 to: user.email,
-                subject: 'Verify Your Email - Solo Grind Fitness',
+                subject: 'Verify Your Email — Arise.ai',
                 html: `
-          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-            <h1 style="color: #00f3ff;">Welcome to Solo Grind Fitness!</h1>
-            <p>The System has chosen you. Click the link below to verify your email and begin your journey:</p>
-            <a href="${verificationUrl}" style="display: inline-block; padding: 12px 24px; background: #00f3ff; color: #000; text-decoration: none; border-radius: 8px; font-weight: bold; margin: 20px 0;">Verify Email</a>
-            <p style="color: #666;">This link expires in 24 hours.</p>
-            <p style="color: #666;">If you didn't create an account, please ignore this email.</p>
+          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #08080f; color: #fff; padding: 40px; border-radius: 12px; border: 1px solid #7c3aed33;">
+            <h1 style="color: #7c3aed; font-family: monospace;">⚡ ARISE.AI</h1>
+            <h2 style="color: #fff;">The System Has Chosen You.</h2>
+            <p style="color: #aaa;">Click below to verify your email and begin your hunter journey:</p>
+            <a href="${verificationUrl}" style="display: inline-block; padding: 14px 28px; background: #7c3aed; color: #fff; text-decoration: none; border-radius: 8px; font-weight: bold; margin: 20px 0; font-family: monospace;">✓ VERIFY EMAIL</a>
+            <p style="color: #666; font-size: 13px;">This link expires in 24 hours.</p>
+            <p style="color: #666; font-size: 13px;">If you didn't create an account on Arise.ai, ignore this email.</p>
+            <hr style="border-color: #7c3aed33; margin-top: 30px;" />
+            <p style="color: #444; font-size: 12px;">Built by Shubham Sahu · Arise.ai</p>
           </div>
         `
             });
@@ -207,14 +210,16 @@ router.post('/forgot-password', [
         try {
             await sendEmail({
                 to: user.email,
-                subject: 'Password Reset - Solo Grind Fitness',
+                subject: 'Password Reset — Arise.ai',
                 html: `
-          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-            <h1 style="color: #bc13fe;">Password Reset Request</h1>
-            <p>You requested a password reset. Click the link below to reset your password:</p>
-            <a href="${resetUrl}" style="display: inline-block; padding: 12px 24px; background: #bc13fe; color: #fff; text-decoration: none; border-radius: 8px; font-weight: bold; margin: 20px 0;">Reset Password</a>
-            <p style="color: #666;">This link expires in 10 minutes.</p>
-            <p style="color: #666;">If you didn't request this, please ignore this email.</p>
+          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #08080f; color: #fff; padding: 40px; border-radius: 12px; border: 1px solid #7c3aed33;">
+            <h1 style="color: #7c3aed; font-family: monospace;">⚡ ARISE.AI</h1>
+            <h2 style="color: #fff;">Password Reset Request</h2>
+            <p style="color: #aaa;">Click the link below to reset your password. This link expires in 10 minutes.</p>
+            <a href="${resetUrl}" style="display: inline-block; padding: 14px 28px; background: #7c3aed; color: #fff; text-decoration: none; border-radius: 8px; font-weight: bold; margin: 20px 0; font-family: monospace;">🔑 RESET PASSWORD</a>
+            <p style="color: #666; font-size: 13px;">If you didn't request this, your account is safe — ignore this email.</p>
+            <hr style="border-color: #7c3aed33; margin-top: 30px;" />
+            <p style="color: #444; font-size: 12px;">Built by Shubham Sahu · Arise.ai</p>
           </div>
         `
             });

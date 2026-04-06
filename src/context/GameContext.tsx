@@ -1,134 +1,170 @@
-import React, { createContext, useContext, useState } from 'react';
-import type { User, Quest } from '../types';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { questAPI, dungeonAPI } from '../services/api';
+import { useAuth } from './AuthContext';
 
-interface GameContextType {
-    user: User;
-    quests: Quest[];
-    completeQuest: (id: string) => void;
-    addXp: (amount: number) => void;
-    triggerPenalty: () => void;
-    skipDay: () => void;
+// ─── Types ────────────────────────────────────────────────────────────────────
+export interface StatReward {
+    strength?: number;
+    agility?:  number;
+    stamina?:  number;
+    focus?:    number;
 }
 
-const defaultUser: User = {
-    id: '1',
-    username: 'ShadowMonarch',
-    level: 1,
-    xp: 0,
-    xpToNextLevel: 100,
-    rank: 'F',
-    stats: {
-        strength: 5,
-        agility: 5,
-        stamina: 5,
-        focus: 5,
-    },
-    streak: 0,
-    titles: ['Weakest Trainee'],
-};
+export interface Quest {
+    id: string;
+    title: string;
+    description: string;
+    type: 'DAILY' | 'WEEKLY' | 'PENALTY' | 'SPECIAL';
+    difficulty: string;
+    xpReward: number;
+    statReward: StatReward;
+    completed: boolean;
+    completedAt?: string | null;
+}
 
-const defaultQuests: Quest[] = [
-    {
-        id: '1',
-        title: 'Morning Push-ups',
-        description: 'Complete 10 push-ups to wake up your muscles.',
-        xpReward: 20,
-        statReward: { strength: 1 },
-        completed: false,
-        type: 'DAILY',
-    },
-    {
-        id: '2',
-        title: 'Daily Run',
-        description: 'Run for 1km.',
-        xpReward: 50,
-        statReward: { stamina: 1, agility: 1 },
-        completed: false,
-        type: 'DAILY',
-    },
-    {
-        id: '3',
-        title: 'Meditation',
-        description: 'Meditate for 10 minutes.',
-        xpReward: 30,
-        statReward: { focus: 2 },
-        completed: false,
-        type: 'DAILY',
-    },
-];
+export interface Dungeon {
+    id: string;
+    _id?: string;
+    name: string;
+    description: string;
+    rank: string;
+    exercises: { name: string; sets: number; reps: string; restSeconds: number }[];
+    xpReward: number;
+    xpMultiplier?: number;
+    statReward: StatReward;
+    estimatedMinutes: number;
+    clearCount: number;
+}
+
+interface GameContextType {
+    quests:       Quest[];
+    dungeons:     Dungeon[];
+    questsLoading:   boolean;
+    dungeonsLoading: boolean;
+    completeQuest:  (id: string) => Promise<void>;
+    clearDungeon:   (id: string, timeSpentMinutes?: number) => Promise<void>;
+    clearCustomDungeon: (name: string, xpReward: number, stats: any[]) => Promise<void>;
+    refreshQuests:  () => Promise<void>;
+    refreshDungeons:() => Promise<void>;
+    lastXpGained:   number | null;
+    lastAction:     string | null;
+}
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
 
-export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-    const [user, setUser] = useState<User>(defaultUser);
-    const [quests, setQuests] = useState<Quest[]>(defaultQuests);
+export const GameProvider = ({ children }: { children: React.ReactNode }) => {
+    const { isAuthenticated, updateUser } = useAuth();
 
-    const addXp = (amount: number) => {
-        setUser((prev) => {
-            let newXp = prev.xp + amount;
-            let newLevel = prev.level;
-            let newXpToNext = prev.xpToNextLevel;
+    const [quests,          setQuests]          = useState<Quest[]>([]);
+    const [dungeons,        setDungeons]        = useState<Dungeon[]>([]);
+    const [questsLoading,   setQuestsLoading]   = useState(false);
+    const [dungeonsLoading, setDungeonsLoading] = useState(false);
+    const [lastXpGained,    setLastXpGained]    = useState<number | null>(null);
+    const [lastAction,      setLastAction]      = useState<string | null>(null);
 
-            if (newXp >= newXpToNext) {
-                newXp -= newXpToNext;
-                newLevel += 1;
-                newXpToNext = Math.floor(newXpToNext * 1.5); // Exponential growth
-            }
+    // ── Fetch quests ─────────────────────────────────────────────────────────
+    const refreshQuests = useCallback(async () => {
+        if (!isAuthenticated) return;
+        setQuestsLoading(true);
+        try {
+            const res = await questAPI.getQuests();
+            setQuests(res.data.quests || []);
+        } catch (err) {
+            console.error('Failed to load quests:', err);
+        } finally {
+            setQuestsLoading(false);
+        }
+    }, [isAuthenticated]);
 
-            return {
-                ...prev,
-                xp: newXp,
-                level: newLevel,
-                xpToNextLevel: newXpToNext,
-            };
-        });
-    };
+    // ── Fetch dungeons ────────────────────────────────────────────────────────
+    const refreshDungeons = useCallback(async () => {
+        if (!isAuthenticated) return;
+        setDungeonsLoading(true);
+        try {
+            const res = await dungeonAPI.getDungeons();
+            setDungeons(res.data.dungeons || []);
+        } catch (err) {
+            console.error('Failed to load dungeons:', err);
+        } finally {
+            setDungeonsLoading(false);
+        }
+    }, [isAuthenticated]);
 
-    const completeQuest = (id: string) => {
-        const quest = quests.find((q) => q.id === id);
-        if (quest && !quest.completed) {
-            setQuests((prev) =>
-                prev.map((q) => (q.id === id ? { ...q, completed: true } : q))
+    // Load on mount / auth change
+    useEffect(() => {
+        if (isAuthenticated) {
+            refreshQuests();
+            refreshDungeons();
+        }
+    }, [isAuthenticated, refreshQuests, refreshDungeons]);
+
+    // ── Complete a quest ──────────────────────────────────────────────────────
+    const completeQuest = useCallback(async (id: string) => {
+        try {
+            const res = await questAPI.completeQuest(id);
+            const { user: updatedUser, xpGained, message } = res.data;
+
+            // Optimistically mark completed in UI
+            setQuests(prev =>
+                prev.map(q => q.id === id ? { ...q, completed: true, completedAt: new Date().toISOString() } : q)
             );
-            addXp(quest.xpReward);
-            // Also update stats
-            setUser((prev) => {
-                const newStats = { ...prev.stats };
-                if (quest.statReward.strength) newStats.strength += quest.statReward.strength;
-                if (quest.statReward.agility) newStats.agility += quest.statReward.agility;
-                if (quest.statReward.stamina) newStats.stamina += quest.statReward.stamina;
-                if (quest.statReward.focus) newStats.focus += quest.statReward.focus;
-                return { ...prev, stats: newStats };
-            });
-        }
-    };
 
-    const triggerPenalty = () => {
-        const penaltyQuest: Quest = {
-            id: `penalty-${Date.now()}`,
-            title: 'PENALTY: SURVIVAL',
-            description: 'You missed your daily goals. Run 5km immediately.',
-            xpReward: 0,
-            statReward: { stamina: 5 }, // Penalty might still give stats but no XP, or negative? 
-            // In solo leveling, penalties were "Survive for 4 hours" or similar.
-            // Let's make it give stats but be hard.
-            completed: false,
-            type: 'PENALTY'
-        };
-        setQuests(prev => [...prev, penaltyQuest]);
-    };
+            // Bubble updated user stats up to AuthContext
+            updateUser(updatedUser);
 
-    const skipDay = () => {
-        // Reset daily quests
-        setQuests(prev => prev.map(q => q.type === 'DAILY' ? { ...q, completed: false } : q));
-        // Break streak is not fully implemented but we can simulate logic
-        if (Math.random() > 0.5) {
-            triggerPenalty();
+            setLastXpGained(xpGained);
+            setLastAction(message);
+        } catch (err: any) {
+            const msg = err.response?.data?.message || 'Failed to complete quest';
+            throw new Error(msg);
         }
-    };
+    }, [updateUser]);
+
+    // ── Clear a dungeon ───────────────────────────────────────────────────────
+    const clearDungeon = useCallback(async (id: string, timeSpentMinutes?: number) => {
+        try {
+            const res = await dungeonAPI.clearDungeon(id, timeSpentMinutes);
+            const { user: updatedUser, xpGained, message } = res.data;
+
+            // Increment clear count in UI
+            setDungeons(prev =>
+                prev.map(d => d.id === id ? { ...d, clearCount: d.clearCount + 1 } : d)
+            );
+
+            updateUser(updatedUser);
+
+            setLastXpGained(xpGained);
+            setLastAction(message);
+        } catch (err: any) {
+            const msg = err.response?.data?.message || 'Failed to clear dungeon';
+            throw new Error(msg);
+        }
+    }, [updateUser]);
+
+    // ── Clear a custom dungeon ────────────────────────────────────────────────
+    const clearCustomDungeon = useCallback(async (name: string, xpReward: number, stats: any[]) => {
+        try {
+            const res = await dungeonAPI.clearCustomDungeon({ name, xpReward, stats });
+            const { user: updatedUser, xpGained, message } = res.data;
+
+            updateUser(updatedUser);
+
+            setLastXpGained(xpGained);
+            setLastAction(message);
+        } catch (err: any) {
+            const msg = err.response?.data?.message || 'Failed to clear custom dungeon';
+            throw new Error(msg);
+        }
+    }, [updateUser]);
 
     return (
-        <GameContext.Provider value={{ user, quests, completeQuest, addXp, triggerPenalty, skipDay }}>
+        <GameContext.Provider value={{
+            quests, dungeons,
+            questsLoading, dungeonsLoading,
+            completeQuest, clearDungeon, clearCustomDungeon,
+            refreshQuests, refreshDungeons,
+            lastXpGained, lastAction
+        }}>
             {children}
         </GameContext.Provider>
     );
@@ -136,8 +172,6 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
 export const useGame = () => {
     const context = useContext(GameContext);
-    if (!context) {
-        throw new Error('useGame must be used within a GameProvider');
-    }
+    if (!context) throw new Error('useGame must be used within a GameProvider');
     return context;
 };

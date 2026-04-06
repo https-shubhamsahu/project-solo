@@ -85,10 +85,16 @@ const Landing: React.FC = () => {
             <nav className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-lg border-b border-white/10">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                        <img src="/sologrind.png" alt="Solo Grind" className="h-10 w-auto object-contain" />
-                        <span className="font-heading font-bold text-lg tracking-wider">SOLO GRIND</span>
+                        <img src="/arise.png" alt="Arise.ai" className="h-9 w-auto object-contain" />
+                        <span className="font-heading font-bold text-lg tracking-wider">ARISE.AI</span>
                     </div>
                     <div className="flex items-center gap-3">
+                        <button
+                            onClick={() => navigate('/master-plan')}
+                            className="text-sm text-warning hover:text-white transition-colors font-bold uppercase tracking-widest hidden sm:block"
+                        >
+                            Protocol
+                        </button>
                         <InstallButton />
                         <button
                             onClick={() => navigate('/auth')}
@@ -116,33 +122,33 @@ const Landing: React.FC = () => {
                     >
                         <div className="inline-flex items-center gap-2 bg-primary/10 border border-primary/30 rounded-full px-4 py-2 mb-8">
                             <Sparkles size={16} className="text-primary" />
-                            <span className="text-sm text-primary font-bold">THE SYSTEM HAS AWAKENED</span>
+                            <span className="text-sm text-primary font-bold">THE SYSTEM HAS CHOSEN YOU</span>
                         </div>
 
                         <h1 className="text-5xl sm:text-6xl md:text-7xl font-heading font-black mb-6 leading-tight">
-                            Awaken Your System.<br />
                             <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-primary">
-                                Level Up Your Reality.
-                            </span>
+                                ARISE.
+                            </span><br />
+                            Level Up Your Reality.
                         </h1>
 
                         <p className="text-xl sm:text-2xl text-gray-400 mb-12 max-w-3xl mx-auto leading-relaxed">
-                            Turn your fitness journey into an RPG-like leveling system. Start as an F-Rank weakling, become an S-Rank legend.
+                            Arise.ai transforms your workouts into an RPG adventure. Complete quests, clear dungeons, climb from <strong className="text-primary">F-Rank</strong> to <strong className="text-secondary">S-Rank</strong>.
                         </p>
 
                         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
                             <button
                                 onClick={() => navigate('/auth?mode=signup')}
-                                className="btn-primary text-lg px-8 py-4 flex items-center gap-2 group shadow-[0_0_30px_rgba(0,243,255,0.3)] hover:shadow-[0_0_50px_rgba(0,243,255,0.5)]"
+                                className="btn-primary text-lg px-8 py-4 flex items-center gap-2 group shadow-[0_0_30px_rgba(124,58,237,0.4)] hover:shadow-[0_0_50px_rgba(124,58,237,0.6)]"
                             >
-                                Start as F-Rank
+                                I Will Arise — F-Rank
                                 <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
                             </button>
                             <button
-                                onClick={() => navigate('/auth')}
-                                className="btn-secondary text-lg px-8 py-4"
+                                onClick={() => navigate('/master-plan')}
+                                className="btn-secondary text-lg px-8 py-4 border-warning/50 text-warning hover:bg-warning/20 hover:text-white"
                             >
-                                Login
+                                View 21-Day Protocol
                             </button>
                         </div>
 
@@ -152,28 +158,28 @@ const Landing: React.FC = () => {
                                 initial={{ opacity: 0, y: 20 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ delay: 0.3 }}
-                                className="glass-card p-4"
+                                className="glass-card p-4 border border-primary/20"
                             >
-                                <div className="text-3xl font-bold text-primary">10K+</div>
-                                <div className="text-xs text-gray-500">Active Hunters</div>
+                                <div className="text-3xl font-bold text-primary">∞</div>
+                                <div className="text-xs text-gray-500">Levels to Climb</div>
                             </motion.div>
                             <motion.div
                                 initial={{ opacity: 0, y: 20 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ delay: 0.4 }}
-                                className="glass-card p-4"
+                                className="glass-card p-4 border border-secondary/20"
                             >
-                                <div className="text-3xl font-bold text-secondary">500M+</div>
-                                <div className="text-xs text-gray-500">XP Earned</div>
+                                <div className="text-3xl font-bold text-secondary">AI</div>
+                                <div className="text-xs text-gray-500">Powered System</div>
                             </motion.div>
                             <motion.div
                                 initial={{ opacity: 0, y: 20 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ delay: 0.5 }}
-                                className="glass-card p-4"
+                                className="glass-card p-4 border border-success/20"
                             >
-                                <div className="text-3xl font-bold text-success">98%</div>
-                                <div className="text-xs text-gray-500">Consistency Rate</div>
+                                <div className="text-3xl font-bold text-success">F→S</div>
+                                <div className="text-xs text-gray-500">Rank Progression</div>
                             </motion.div>
                         </div>
                     </motion.div>
@@ -257,9 +263,9 @@ const Landing: React.FC = () => {
                         <div className="flex items-center justify-between mb-6">
                             <div>
                                 <h3 className="text-2xl font-bold font-heading">HUNTER STATUS</h3>
-                                <p className="text-sm text-gray-400">ShadowMonarch</p>
+                                <p className="text-sm text-gray-400">Shubham Sahu · <span className="text-primary">Neural Sovereign</span></p>
                             </div>
-                            <div className="w-16 h-16 rounded-full border-2 border-primary flex items-center justify-center bg-black/50 shadow-[0_0_20px_rgba(0,243,255,0.3)]">
+                            <div className="w-16 h-16 rounded-full border-2 border-primary flex items-center justify-center bg-black/50 shadow-[0_0_20px_rgba(124,58,237,0.4)]">
                                 <span className="text-3xl font-heading font-bold text-primary">F</span>
                             </div>
                         </div>
@@ -338,9 +344,9 @@ const Landing: React.FC = () => {
                     >
                         <button
                             onClick={() => navigate('/auth?mode=signup')}
-                            className="btn-primary text-xl px-12 py-5 inline-flex items-center gap-3 group shadow-[0_0_40px_rgba(0,243,255,0.3)]"
+                            className="btn-primary text-xl px-12 py-5 inline-flex items-center gap-3 group shadow-[0_0_40px_rgba(124,58,237,0.4)]"
                         >
-                            Begin Your Journey
+                            Arise. Begin Your Journey.
                             <Zap size={24} className="group-hover:rotate-12 transition-transform" />
                         </button>
                     </motion.div>

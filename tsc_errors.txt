@@ -1,0 +1,29 @@
+src/components/demo.tsx(3,1): error TS6133: 'React' is declared but its value is never read.
+src/components/Layout.tsx(1,27): error TS6133: 'useEffect' is declared but its value is never read.
+src/components/Layout.tsx(3,40): error TS6133: 'Shield' is declared but its value is never read.
+src/components/Layout.tsx(3,66): error TS6133: 'Book' is declared but its value is never read.
+src/components/Layout.tsx(10,11): error TS6133: 'user' is declared but its value is never read.
+src/components/Layout.tsx(10,13): error TS2339: Property 'user' does not exist on type 'GameContextType'.
+src/components/Layout.tsx(57,42): error TS2322: Type 'number' is not assignable to type 'string'.
+src/components/ui/dotted-surface.tsx(2,26): error TS2307: Cannot find module 'next-themes' or its corresponding type declarations.
+src/components/ui/dotted-surface.tsx(4,24): error TS2307: Cannot find module 'three' or its corresponding type declarations.
+src/components/ui/dotted-surface.tsx(51,9): error TS6133: 'particles' is declared but its value is never read.
+src/components/ui/dotted-surface.tsx(149,4): error TS2454: Variable 'animationId' is used before being assigned.
+src/components/ui/dotted-surface.tsx(161,38): error TS7006: Parameter 'object' implicitly has an 'any' type.
+src/components/ui/dotted-surface.tsx(165,33): error TS7006: Parameter 'material' implicitly has an 'any' type.
+src/pages/ActiveDungeon.tsx(1,8): error TS6133: 'React' is declared but its value is never read.
+src/pages/ActiveDungeon.tsx(6,5): error TS6133: 'TrendingUp' is declared but its value is never read.
+src/pages/Dashboard.tsx(1,1): error TS6133: 'React' is declared but its value is never read.
+src/pages/Dungeon.tsx(1,1): error TS6133: 'React' is declared but its value is never read.
+src/pages/Dungeon.tsx(92,45): error TS2339: Property '_id' does not exist on type 'Dungeon'.
+src/pages/Dungeon.tsx(95,124): error TS2339: Property 'xpMultiplier' does not exist on type 'Dungeon'.
+src/pages/Guilds.tsx(1,1): error TS6133: 'React' is declared but its value is never read.
+src/pages/MasterPlan.tsx(1,8): error TS6133: 'React' is declared but its value is never read.
+src/pages/Onboarding.tsx(1,8): error TS6133: 'React' is declared but its value is never read.
+src/pages/Onboarding.tsx(11,13): error TS6133: 'user' is declared but its value is never read.
+src/pages/Profile.tsx(1,8): error TS6133: 'React' is declared but its value is never read.
+src/pages/Profile.tsx(4,53): error TS6133: 'Zap' is declared but its value is never read.
+src/pages/Quests.tsx(1,8): error TS6133: 'React' is declared but its value is never read.
+src/pages/Quests.tsx(7,36): error TS2339: Property 'addCustomDungeon' does not exist on type 'GameContextType'.
+src/pages/Quests.tsx(7,36): error TS6133: 'addCustomDungeon' is declared but its value is never read.
+src/pages/Store.tsx(1,8): error TS6133: 'React' is declared but its value is never read.

@@ -1,35 +1,20 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Home, Dumbbell, Trophy, User, Shield, LogOut, Settings } from 'lucide-react';
+import { Home, Dumbbell, Trophy, User, LogOut, Settings, Zap } from 'lucide-react';
 import { useGame } from '../context/GameContext';
 import { useAuth } from '../context/AuthContext';
 import SupportFab from './SupportFab';
 import InstallButton from './InstallButton';
 
-const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-    const { user } = useGame();
-    const { logout } = useAuth();
+const Layout = ({ children }: { children: React.ReactNode }) => {
+    const { logout, user: authUser } = useAuth();
     const location = useLocation();
     const navigate = useNavigate();
 
-    const [profile, setProfile] = useState<any>(null);
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
-    // Load profile and listen for updates
-    useEffect(() => {
-        const loadProfile = () => {
-            const stored = localStorage.getItem('userProfile');
-            if (stored) {
-                setProfile(JSON.parse(stored));
-            }
-        };
-        loadProfile();
-        window.addEventListener('storage', loadProfile);
-        return () => window.removeEventListener('storage', loadProfile);
-    }, []);
-
-    const rank = profile?.rank || user?.rank || 'F';
-    const avatar = profile?.avatar; // Base64 string if uploaded
+    const rank = authUser?.rank || 'F';
+    const avatar = authUser?.avatar; // Base64 string if uploaded
 
     const handleLogout = () => {
         logout();
@@ -37,11 +22,11 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     };
 
     const navItems = [
-        { icon: Home, label: 'Home', path: '/' },
-        { icon: Dumbbell, label: 'Dungeon', path: '/dungeon' },
+        { icon: Home, label: 'System', path: '/dashboard' },
         { icon: Trophy, label: 'Quests', path: '/quests' },
-        { icon: Shield, label: 'Guild', path: '/guilds' },
-        { icon: User, label: 'Profile', path: '/profile' },
+        { icon: Dumbbell, label: 'Gates', path: '/dungeon' },
+        { icon: Zap, label: 'Protocol', path: '/master-plan' },
+        { icon: User, label: 'Hunter', path: '/profile' },
     ];
 
     return (
@@ -49,8 +34,8 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
             {/* Top Bar */}
             <header className="fixed top-0 left-0 right-0 h-16 bg-background/80 backdrop-blur-md border-b border-white/10 z-50 flex items-center justify-between px-4 md:px-8">
                 <div className="flex items-center gap-2">
-                    <img src="/sologrind.png" alt="Solo Grind" className="h-10 w-auto object-contain" />
-                    <span className="font-heading font-bold text-lg tracking-wider">SOLO GRIND</span>
+                    <img src="/arise.png" alt="Arise.ai" className="h-9 w-auto object-contain" />
+                    <span className="font-heading font-bold text-lg tracking-wider">ARISE.AI</span>
                 </div>
 
                 <div className="flex items-center gap-3">
@@ -67,10 +52,12 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                                 <span className="font-bold text-primary">{rank}-Rank Hunter</span>
                             </div>
                             <div className="w-10 h-10 rounded-full bg-gray-800 border border-primary overflow-hidden">
-                                {avatar ? (
-                                    <img src={avatar} alt="Profile" className="w-full h-full object-cover" />
+                                {typeof avatar === 'string' ? (
+                                    <img src={avatar as string} alt="Profile" className="w-full h-full object-cover" />
                                 ) : (
-                                    <div className="w-full h-full bg-gradient-to-br from-primary to-secondary opacity-50"></div>
+                                    <div className="w-full h-full bg-gradient-to-br from-primary to-secondary opacity-50 flex items-center justify-center text-xs">
+                                        {/* Fallback for number-based avatars or empty string */}
+                                    </div>
                                 )}
                             </div>
                         </button>

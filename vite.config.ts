@@ -8,28 +8,28 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico', 'sologrind.png'], // Add your assets here
+      includeAssets: ['favicon.ico', 'arise.png'],
       manifest: {
-        name: 'Solo Grind Fitness',
-        short_name: 'Solo Grind',
-        description: 'Gamify your fitness journey. Level up in real life.',
-        theme_color: '#00f3ff',
-        background_color: '#000000',
+        name: 'Arise.ai',
+        short_name: 'Arise.ai',
+        description: 'Gamify your fitness. Rise from F-Rank to S-Rank legend.',
+        theme_color: '#7c3aed',
+        background_color: '#08080f',
         display: 'standalone',
         orientation: 'portrait',
         icons: [
           {
-            src: 'sologrind.png', // We'll use your existing logo for now
+            src: 'arise.png',
             sizes: '192x192',
             type: 'image/png'
           },
           {
-            src: 'sologrind.png',
+            src: 'arise.png',
             sizes: '512x512',
             type: 'image/png'
           },
           {
-            src: 'sologrind.png',
+            src: 'arise.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any maskable'

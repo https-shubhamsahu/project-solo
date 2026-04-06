@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;500;700;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -18,24 +18,35 @@
   }
   
   h1, h2, h3, h4, h5, h6 {
-    @apply font-heading;
+    @apply font-heading tracking-wider;
   }
 }
 
 @layer components {
   .glass-card {
-    @apply bg-card-bg backdrop-blur-md border border-white/10 rounded-xl shadow-lg;
+    @apply bg-surface/90 border border-white/5 rounded-sm shadow-lg;
   }
   .neon-text {
-    @apply text-primary drop-shadow-[0_0_5px_rgba(0,243,255,0.5)];
+    @apply text-primary drop-shadow-[0_0_8px_rgba(0,229,255,0.7)];
   }
   .neon-border {
-    @apply border border-primary shadow-[0_0_10px_rgba(0,243,255,0.3)];
+    @apply border border-primary shadow-glow-primary;
   }
   .btn-primary {
-    @apply bg-primary text-black font-bold py-3 px-6 rounded-lg hover:bg-cyan-300 transition-all duration-300 shadow-[0_0_15px_rgba(0,243,255,0.4)] hover:shadow-[0_0_25px_rgba(0,243,255,0.6)];
+    @apply bg-primary text-background font-heading font-bold py-3 px-6 rounded-sm uppercase tracking-widest hover:bg-white hover:text-black hover:shadow-glow-primary transition-all duration-300;
   }
   .btn-secondary {
-    @apply bg-transparent border border-primary text-primary font-bold py-3 px-6 rounded-lg hover:bg-primary/10 transition-all duration-300;
+    @apply bg-transparent border border-primary text-primary font-heading font-bold py-3 px-6 rounded-sm uppercase tracking-widest hover:bg-primary/10 transition-all duration-300 shadow-glow-primary;
+  }
+  .system-panel {
+    @apply border border-primary/30 bg-surface/80 rounded-sm relative;
+  }
+  .system-panel::before {
+    content: '';
+    @apply absolute top-0 left-0 w-2 h-2 border-t-2 border-l-2 border-primary;
+  }
+  .system-panel::after {
+    content: '';
+    @apply absolute bottom-0 right-0 w-2 h-2 border-b-2 border-r-2 border-primary;
   }
 }

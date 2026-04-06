@@ -285,11 +285,11 @@ const Settings: React.FC = () => {
                         <div className="glass-card p-6 border border-white/10">
                             <h3 className="text-lg font-heading font-bold mb-4">Privacy & Legal</h3>
                             <div className="space-y-3">
-                                <button className="w-full text-left p-4 bg-white/5 rounded-lg hover:bg-white/10 transition-colors">
+                                <button onClick={() => navigate('/privacy-policy')} className="w-full text-left p-4 bg-white/5 rounded-lg hover:bg-white/10 transition-colors">
                                     <div className="font-bold mb-1">Privacy Policy</div>
                                     <div className="text-sm text-gray-400">View our privacy policy</div>
                                 </button>
-                                <button className="w-full text-left p-4 bg-white/5 rounded-lg hover:bg-white/10 transition-colors">
+                                <button onClick={() => navigate('/terms-of-service')} className="w-full text-left p-4 bg-white/5 rounded-lg hover:bg-white/10 transition-colors">
                                     <div className="font-bold mb-1">Terms of Service</div>
                                     <div className="text-sm text-gray-400">Read our terms and conditions</div>
                                 </button>

@@ -45,8 +45,11 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Routes
-app.use('/api/auth', require('./routes/auth'));
-app.use('/api/users', require('./routes/users'));
+app.use('/api/auth',     require('./routes/auth'));
+app.use('/api/users',    require('./routes/users'));
+app.use('/api/quests',   require('./routes/quests'));
+app.use('/api/dungeons', require('./routes/dungeons'));
+app.use('/api/plans',    require('./routes/plans'));
 
 // Health check
 app.get('/health', (req, res) => {
@@ -60,12 +63,14 @@ app.get('/health', (req, res) => {
 // Root route
 app.get('/', (req, res) => {
     res.json({
-        message: 'Solo Grind Fitness API',
-        version: '1.0.0',
+        message: 'Arise.ai API',
+        version: '2.0.0',
         endpoints: {
-            auth: '/api/auth',
-            users: '/api/users',
-            health: '/health'
+            auth:     '/api/auth',
+            users:    '/api/users',
+            quests:   '/api/quests',
+            dungeons: '/api/dungeons',
+            health:   '/health'
         }
     });
 });
