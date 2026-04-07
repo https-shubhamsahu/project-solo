@@ -97,10 +97,10 @@ const Landing: React.FC = () => {
                         </button>
                         <InstallButton />
                         <button
-                            onClick={() => navigate('/auth')}
+                            onClick={() => navigate('/dashboard')}
                             className="text-sm text-primary hover:text-white transition-colors"
                         >
-                            Login
+                            Enter System
                         </button>
                     </div>
                 </div>
@@ -138,7 +138,7 @@ const Landing: React.FC = () => {
 
                         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
                             <button
-                                onClick={() => navigate('/auth?mode=signup')}
+                                onClick={() => navigate('/dashboard')}
                                 className="btn-primary text-lg px-8 py-4 flex items-center gap-2 group shadow-[0_0_30px_rgba(124,58,237,0.4)] hover:shadow-[0_0_50px_rgba(124,58,237,0.6)]"
                             >
                                 I Will Arise — F-Rank
@@ -343,7 +343,7 @@ const Landing: React.FC = () => {
                         className="text-center mt-16"
                     >
                         <button
-                            onClick={() => navigate('/auth?mode=signup')}
+                            onClick={() => navigate('/dashboard')}
                             className="btn-primary text-xl px-12 py-5 inline-flex items-center gap-3 group shadow-[0_0_40px_rgba(124,58,237,0.4)]"
                         >
                             Arise. Begin Your Journey.

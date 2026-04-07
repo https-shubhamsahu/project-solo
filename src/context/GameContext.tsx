@@ -1,8 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { questAPI, dungeonAPI } from '../services/api';
 import { useAuth } from './AuthContext';
+import type { User } from './AuthContext';
 
-// ─── Types ────────────────────────────────────────────────────────────────────
 export interface StatReward {
     strength?: number;
     agility?:  number;
@@ -50,10 +49,21 @@ interface GameContextType {
     lastAction:     string | null;
 }
 
+const DEFAULT_QUESTS: Quest[] = [
+    { id: 'q1', title: '100 Push-ups', description: 'Upper body strength', type: 'DAILY', difficulty: 'D', xpReward: 200, statReward: { strength: 1 }, completed: false },
+    { id: 'q2', title: '100 Squats', description: 'Lower body foundation', type: 'DAILY', difficulty: 'D', xpReward: 200, statReward: { stamina: 1 }, completed: false },
+    { id: 'q3', title: '10km Run', description: 'Endurance testing', type: 'DAILY', difficulty: 'C', xpReward: 500, statReward: { stamina: 3, agility: 1 }, completed: false }
+];
+
+const DEFAULT_DUNGEONS: Dungeon[] = [
+    { id: 'd1', _id: 'd1', name: 'Goblin Nest', description: 'Low threat level. Good for beginners.', rank: 'E', exercises: [], xpReward: 600, xpMultiplier: 1.0, statReward: { strength: 1, agility: 1 }, estimatedMinutes: 30, clearCount: 0 },
+    { id: 'd2', _id: 'd2', name: 'Ice Elf Territory', description: 'Beware the cold.', rank: 'C', exercises: [], xpReward: 1200, xpMultiplier: 1.5, statReward: { agility: 3, focus: 2 }, estimatedMinutes: 45, clearCount: 0 }
+];
+
 const GameContext = createContext<GameContextType | undefined>(undefined);
 
 export const GameProvider = ({ children }: { children: React.ReactNode }) => {
-    const { isAuthenticated, updateUser } = useAuth();
+    const { user, updateUser, isAuthenticated } = useAuth();
 
     const [quests,          setQuests]          = useState<Quest[]>([]);
     const [dungeons,        setDungeons]        = useState<Dungeon[]>([]);
@@ -62,100 +72,110 @@ export const GameProvider = ({ children }: { children: React.ReactNode }) => {
     const [lastXpGained,    setLastXpGained]    = useState<number | null>(null);
     const [lastAction,      setLastAction]      = useState<string | null>(null);
 
-    // ── Fetch quests ─────────────────────────────────────────────────────────
     const refreshQuests = useCallback(async () => {
-        if (!isAuthenticated) return;
         setQuestsLoading(true);
-        try {
-            const res = await questAPI.getQuests();
-            setQuests(res.data.quests || []);
-        } catch (err) {
-            console.error('Failed to load quests:', err);
-        } finally {
-            setQuestsLoading(false);
+        const stored = localStorage.getItem('local_quests');
+        if (stored) {
+            setQuests(JSON.parse(stored));
+        } else {
+            setQuests(DEFAULT_QUESTS);
+            localStorage.setItem('local_quests', JSON.stringify(DEFAULT_QUESTS));
         }
-    }, [isAuthenticated]);
+        setQuestsLoading(false);
+    }, []);
 
-    // ── Fetch dungeons ────────────────────────────────────────────────────────
     const refreshDungeons = useCallback(async () => {
-        if (!isAuthenticated) return;
         setDungeonsLoading(true);
-        try {
-            const res = await dungeonAPI.getDungeons();
-            setDungeons(res.data.dungeons || []);
-        } catch (err) {
-            console.error('Failed to load dungeons:', err);
-        } finally {
-            setDungeonsLoading(false);
+        const stored = localStorage.getItem('local_dungeons');
+        if (stored) {
+            setDungeons(JSON.parse(stored));
+        } else {
+            setDungeons(DEFAULT_DUNGEONS);
+            localStorage.setItem('local_dungeons', JSON.stringify(DEFAULT_DUNGEONS));
         }
-    }, [isAuthenticated]);
+        setDungeonsLoading(false);
+    }, []);
 
-    // Load on mount / auth change
     useEffect(() => {
-        if (isAuthenticated) {
-            refreshQuests();
-            refreshDungeons();
-        }
-    }, [isAuthenticated, refreshQuests, refreshDungeons]);
+        refreshQuests();
+        refreshDungeons();
+    }, [refreshQuests, refreshDungeons]);
 
-    // ── Complete a quest ──────────────────────────────────────────────────────
+    // Local leveling logic matching the backend math
+    const calculateNewLevelAndXp = (currentUser: User, gainedXp: number): Partial<User> => {
+        let { level, xp, xpToNextLevel } = currentUser;
+        xp += gainedXp;
+        while (xp >= xpToNextLevel) {
+            xp -= xpToNextLevel;
+            level++;
+            xpToNextLevel = Math.floor(1000 * Math.pow(1.2, level - 1));
+        }
+        return { level, xp, xpToNextLevel };
+    };
+
     const completeQuest = useCallback(async (id: string) => {
-        try {
-            const res = await questAPI.completeQuest(id);
-            const { user: updatedUser, xpGained, message } = res.data;
+        if (!user) return;
+        const targetQuest = quests.find(q => q.id === id);
+        if (!targetQuest || targetQuest.completed) return;
 
-            // Optimistically mark completed in UI
-            setQuests(prev =>
-                prev.map(q => q.id === id ? { ...q, completed: true, completedAt: new Date().toISOString() } : q)
-            );
+        // Optimistically update
+        const updatedQuests = quests.map(q => q.id === id ? { ...q, completed: true, completedAt: new Date().toISOString() } : q);
+        setQuests(updatedQuests);
+        localStorage.setItem('local_quests', JSON.stringify(updatedQuests));
 
-            // Bubble updated user stats up to AuthContext
-            updateUser(updatedUser);
+        // Update User stats
+        let newStrength = (user.stats?.strength || 10) + (targetQuest.statReward.strength || 0);
+        let newAgility = (user.stats?.agility || 10) + (targetQuest.statReward.agility || 0);
+        let newStamina = (user.stats?.stamina || 10) + (targetQuest.statReward.stamina || 0);
+        let newFocus = (user.stats?.focus || 10) + (targetQuest.statReward.focus || 0);
 
-            setLastXpGained(xpGained);
-            setLastAction(message);
-        } catch (err: any) {
-            const msg = err.response?.data?.message || 'Failed to complete quest';
-            throw new Error(msg);
-        }
-    }, [updateUser]);
+        const levelUpdates = calculateNewLevelAndXp(user, targetQuest.xpReward);
+        
+        updateUser({
+            ...levelUpdates,
+            stats: { strength: newStrength, agility: newAgility, stamina: newStamina, focus: newFocus }
+        });
 
-    // ── Clear a dungeon ───────────────────────────────────────────────────────
+        setLastXpGained(targetQuest.xpReward);
+        setLastAction(`Completed Quest: ${targetQuest.title}`);
+    }, [user, quests, updateUser]);
+
     const clearDungeon = useCallback(async (id: string, timeSpentMinutes?: number) => {
-        try {
-            const res = await dungeonAPI.clearDungeon(id, timeSpentMinutes);
-            const { user: updatedUser, xpGained, message } = res.data;
+        if (!user) return;
+        const targetDungeon = dungeons.find(d => d.id === id || d._id === id);
+        if (!targetDungeon) return;
 
-            // Increment clear count in UI
-            setDungeons(prev =>
-                prev.map(d => d.id === id ? { ...d, clearCount: d.clearCount + 1 } : d)
-            );
+        const updatedDungeons = dungeons.map(d => d.id === id || d._id === id ? { ...d, clearCount: d.clearCount + 1 } : d);
+        setDungeons(updatedDungeons);
+        localStorage.setItem('local_dungeons', JSON.stringify(updatedDungeons));
 
-            updateUser(updatedUser);
+        // Update User stats
+        let newStrength = (user.stats?.strength || 10) + (targetDungeon.statReward.strength || 0);
+        let newAgility = (user.stats?.agility || 10) + (targetDungeon.statReward.agility || 0);
+        let newStamina = (user.stats?.stamina || 10) + (targetDungeon.statReward.stamina || 0);
+        let newFocus = (user.stats?.focus || 10) + (targetDungeon.statReward.focus || 0);
 
-            setLastXpGained(xpGained);
-            setLastAction(message);
-        } catch (err: any) {
-            const msg = err.response?.data?.message || 'Failed to clear dungeon';
-            throw new Error(msg);
-        }
-    }, [updateUser]);
+        const totalXp = Math.floor(targetDungeon.xpReward * (targetDungeon.xpMultiplier || 1));
+        const levelUpdates = calculateNewLevelAndXp(user, totalXp);
 
-    // ── Clear a custom dungeon ────────────────────────────────────────────────
+        updateUser({
+            ...levelUpdates,
+            stats: { strength: newStrength, agility: newAgility, stamina: newStamina, focus: newFocus }
+        });
+
+        setLastXpGained(totalXp);
+        setLastAction(`Cleared Dungeon: ${targetDungeon.name}`);
+    }, [user, dungeons, updateUser]);
+
     const clearCustomDungeon = useCallback(async (name: string, xpReward: number, stats: any[]) => {
-        try {
-            const res = await dungeonAPI.clearCustomDungeon({ name, xpReward, stats });
-            const { user: updatedUser, xpGained, message } = res.data;
+        if (!user) return;
 
-            updateUser(updatedUser);
+        const levelUpdates = calculateNewLevelAndXp(user, xpReward);
+        updateUser(levelUpdates);
 
-            setLastXpGained(xpGained);
-            setLastAction(message);
-        } catch (err: any) {
-            const msg = err.response?.data?.message || 'Failed to clear custom dungeon';
-            throw new Error(msg);
-        }
-    }, [updateUser]);
+        setLastXpGained(xpReward);
+        setLastAction(`Cleared Custom Routine: ${name}`);
+    }, [user, updateUser]);
 
     return (
         <GameContext.Provider value={{

@@ -1,7 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { authAPI } from '../services/api';
 
-interface User {
+export interface User {
     id: string;
     name: string;
     username: string;
@@ -34,6 +33,30 @@ interface AuthContextType {
     isAuthenticated: boolean;
 }
 
+const DEFAULT_USER: User = {
+    id: "local-player-001",
+    name: "System Player",
+    username: "Hunter_01",
+    email: "system@arise.ai",
+    avatar: 1,
+    rank: "E-Rank",
+    level: 1,
+    xp: 0,
+    xpToNextLevel: 1000,
+    stats: {
+        strength: 10,
+        agility: 10,
+        stamina: 10,
+        focus: 10
+    },
+    streak: {
+        current: 0,
+        best: 0
+    },
+    titles: ["The Awakened"],
+    isEmailVerified: true
+};
+
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -41,73 +64,45 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        checkAuth();
-    }, []);
-
-    const checkAuth = async () => {
-        const token = localStorage.getItem('authToken');
         const storedUser = localStorage.getItem('userData');
-
-        // If we have stored user data, use it immediately while verifying
         if (storedUser) {
             try {
                 setUser(JSON.parse(storedUser));
             } catch (e) {
                 console.error('Failed to parse stored user data:', e);
+                setUser(DEFAULT_USER);
             }
+        } else {
+            // First time loading - set the default local user
+            setUser(DEFAULT_USER);
+            localStorage.setItem('userData', JSON.stringify(DEFAULT_USER));
         }
-
-        if (!token) {
-            setLoading(false);
-            return;
-        }
-
-        try {
-            const response = await authAPI.getMe();
-            const userData = response.data.user;
-            setUser(userData);
-            // Store user data for persistence
-            localStorage.setItem('userData', JSON.stringify(userData));
-        } catch (error: any) {
-            console.error('Auth check failed:', error);
-            // Only clear auth data if the token is actually invalid (401 error)
-            // Don't clear for network errors or other temporary issues
-            if (error.response?.status === 401) {
-                console.log('Token is invalid, clearing auth data');
-                localStorage.removeItem('authToken');
-                localStorage.removeItem('userData');
-                setUser(null);
-            } else {
-                // For other errors (network issues, server down, etc.), keep the user logged in
-                // They can still use cached data and will retry on next navigation
-                console.log('Temporary error, keeping user logged in with cached data');
-            }
-        } finally {
-            setLoading(false);
-        }
-    };
+        setLoading(false);
+    }, []);
 
     const login = (token: string, userData: User) => {
-        localStorage.setItem('authToken', token);
+        // Unused in local-only mode, but kept for interface matching
         localStorage.setItem('userData', JSON.stringify(userData));
         setUser(userData);
     };
 
     const logout = () => {
-        localStorage.removeItem('authToken');
+        // Reset progress locally
         localStorage.removeItem('userData');
-        localStorage.removeItem('userProfile'); // Also clear profile data
-        setUser(null);
-        window.location.href = '/auth';
+        localStorage.removeItem('local_quests');
+        localStorage.removeItem('local_dungeons');
+        setUser(DEFAULT_USER);
+        localStorage.setItem('userData', JSON.stringify(DEFAULT_USER));
+        window.location.href = '/';
     };
 
     const updateUser = (userData: Partial<User>) => {
-        if (user) {
-            const updatedUser = { ...user, ...userData };
-            setUser(updatedUser);
-            // Update stored user data
+        setUser(prev => {
+            if (!prev) return prev;
+            const updatedUser = { ...prev, ...userData };
             localStorage.setItem('userData', JSON.stringify(updatedUser));
-        }
+            return updatedUser;
+        });
     };
 
     return (

@@ -53,10 +53,8 @@ const Settings: React.FC = () => {
     };
 
     const handleDeleteAccount = () => {
-        // In real app, this would call API
-        toast.success('Account deleted');
+        toast.success('Progress reset successfully');
         logout();
-        navigate('/');
     };
 
     return (
@@ -303,7 +301,7 @@ const Settings: React.FC = () => {
                                 <div>
                                     <h3 className="text-lg font-heading font-bold text-danger mb-1">Danger Zone</h3>
                                     <p className="text-sm text-gray-400">
-                                        Once you delete your account, there is no going back. Please be certain.
+                                        Once you reset your progress, there is no going back. You will lose all stats and levels.
                                     </p>
                                 </div>
                             </div>
@@ -314,7 +312,7 @@ const Settings: React.FC = () => {
                                     className="btn-primary bg-danger hover:bg-red-600 w-full"
                                 >
                                     <Trash2 size={16} className="inline mr-2" />
-                                    Delete Account
+                                    Reset Progress
                                 </button>
                             ) : (
                                 <div className="space-y-3">
@@ -330,7 +328,7 @@ const Settings: React.FC = () => {
                                             onClick={handleDeleteAccount}
                                             className="flex-1 btn-primary bg-danger hover:bg-red-600"
                                         >
-                                            Yes, Delete Forever
+                                            Yes, Reset Forever
                                         </button>
                                     </div>
                                 </div>
